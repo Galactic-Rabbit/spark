@@ -1,8 +1,6 @@
 import { ImageSlider } from '@shared/ui/ImageSlider'
 import { ReactNode } from 'react'
 import { Post } from '../model/types'
-
-import { Input } from '@shared/ui/Input'
 import { UserAvatar, UserBadge, UserProfileLink } from '@entities/user'
 import { formatTimeAgo } from '@shared/lib/formatTimeAgo'
 import s from './PostDetails.module.css'
@@ -13,9 +11,12 @@ type Props = {
   postMenu?: ReactNode
   comments?: ReactNode
   postActions?: ReactNode
+  message?: ReactNode
 }
 
-export const PostDetails = ({ post, postMenu, comments, postActions }: Props) => {
+export const PostDetails = ({ post, postMenu, comments, postActions, message }: Props) => {
+  const hasCompactFooter = !postActions && !message
+
   return (
     <div className={s.wrapPost}>
       <ImageSlider
@@ -23,7 +24,7 @@ export const PostDetails = ({ post, postMenu, comments, postActions }: Props) =>
         className={s.slider}
         fit="cover"
       />
-      <div className={s.content}>
+      <div className={`${s.content} ${hasCompactFooter ? s.contentWithCompactFooter : ''}`}>
         <header className={s.header}>
           <UserProfileLink userId={post.ownerId}>
             <UserBadge avatar={post.avatarOwner} userName={post.userName} className={s.userBadge} />
@@ -51,12 +52,7 @@ export const PostDetails = ({ post, postMenu, comments, postActions }: Props) =>
         <footer className={s.footer}>
           {postActions}
           <PostLikes postId={post.id} />
-          <div className={s.composer}>
-            <Input variant="text" placeholder="Add a Comment..." aria-label="Add a Comment" />
-            <button type="button" className={s.publish} disabled>
-              Publish
-            </button>
-          </div>
+          {message}
         </footer>
       </div>
     </div>

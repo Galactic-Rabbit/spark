@@ -1,11 +1,9 @@
 'use client'
 
-import { UserAvatar } from '@entities/user'
 import { Button } from '@shared/ui/Button'
 import { FollowUnfollowUserButton } from '@features/follow-unfollow-user'
 import type { PublicProfileViewModel } from '@entities/user'
 import { ProfileViewModel, UserAvatar } from '@entities/user'
-import { Button } from '@shared/ui/Button'
 import s from './ProfileHeader.module.css'
 
 type ProfileHeaderProps = {
@@ -45,7 +43,7 @@ export const ProfileHeader = ({ user, isOwnProfile }: ProfileHeaderProps) => {
               {user.id != null && (
                 <FollowUnfollowUserButton
                   userId={user.id}
-                  isFollowing={Boolean(user.isFollowing)}
+                  isFollowing={Boolean(isFollowing)}
                   className={s.actionButton}
                 />
               )}

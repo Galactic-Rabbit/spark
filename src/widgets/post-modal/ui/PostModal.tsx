@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { DropdownMenuCustom, DropdownMenuItem } from '@shared/ui/DropdownMenuCustom'
 import { MoreHorizontal } from '@shared/ui/icons'
 import { PostActions } from '@widgets/post-actions'
+import { Input } from '@shared/ui/Input'
 
 type Props = {
   onClose: () => void
@@ -45,7 +46,7 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
         onOpenChange={(open) => !open && onClose()}
         srTitle="Post"
         withOutsideClose
-        className={s.modal}
+        className={`${s.modal} ${!isAuthorized ? s.guestModal : ''}`}
       >
         {openedPost && (
           <PostDetails
@@ -80,11 +81,23 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
             }
             comments={<CommentList />}
             postActions={
-              <PostActions
-                isLiked={openedPost.isLiked}
-                postId={openedPost.id}
-                variant="no-message"
-              />
+              isAuthorized && (
+                <PostActions
+                  isLiked={openedPost.isLiked}
+                  postId={openedPost.id}
+                  variant="no-message"
+                />
+              )
+            }
+            message={
+              isAuthorized && (
+                <div className={s.composer}>
+                  <Input variant="text" placeholder="Add a Comment..." aria-label="Add a Comment" />
+                  <button type="button" className={s.publish} disabled>
+                    Publish
+                  </button>
+                </div>
+              )
             }
           />
         )}
