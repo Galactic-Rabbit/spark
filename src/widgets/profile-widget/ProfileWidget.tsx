@@ -10,7 +10,7 @@ import { useSession } from '@entities/session'
 
 export const ProfileWidget = () => {
   const params = useParams()
-  const { user: currentUser } = useSession()
+  const { user: currentUser, isAuthorized } = useSession()
   const profileId = params?.id as string | undefined
 
   const { data: profile, isLoading, isError } = useGetProfile(profileId)
@@ -37,7 +37,7 @@ export const ProfileWidget = () => {
 
   return (
     <div>
-      <ProfileHeader user={profile} isOwnProfile={isOwnProfile} />
+      <ProfileHeader user={profile} isOwnProfile={isOwnProfile} isAuthorized={isAuthorized} />
       <PostList posts={posts} view="grid" />
       <div ref={sentinelRef} style={{ height: '1px' }} />
     </div>

@@ -22,10 +22,6 @@
   transform: translate(-50%, -50%);
 }
 
-.iconMenu {
-  color: var(--light-100);
-}
-
 @keyframes post-modal-show {
   from {
     opacity: 0;
