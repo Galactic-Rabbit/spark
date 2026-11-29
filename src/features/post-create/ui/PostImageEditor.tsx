@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useImperativeHandle, useRef, useState } from 'react'
+import type { Ref } from 'react'
+import type { getCurrentImgDataFunction } from 'react-filerobot-image-editor'
 import dynamic from 'next/dynamic'
 
 import s from './PostImageEditor.module.css'
@@ -34,13 +36,67 @@ const editorTheme = {
   },
 }
 
+export type PostImageEditorHandle = {
+  save: () => Promise<File>
+}
+
 type PostImageEditorProps = {
   imageUrl: string
   onSave: (file: File) => void
+  ref?: Ref<PostImageEditorHandle>
 }
 
-export const PostImageEditor = ({ imageUrl, onSave }: PostImageEditorProps) => {
+const canvasToFile = (canvas: HTMLCanvasElement): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error('Failed to save image'))
+        return
+      }
+
+      resolve(
+        new File([blob], 'edited-image.png', {
+          type: 'image/png',
+        }),
+      )
+    }, 'image/png')
+  })
+}
+
+export const PostImageEditor = ({ imageUrl, onSave, ref }: PostImageEditorProps) => {
   const [isOpen, setIsOpen] = useState(true)
+
+  const getImageDataRef = useRef<getCurrentImgDataFunction | undefined>(undefined)
+
+  useImperativeHandle(ref, () => ({
+    save: async () => {
+      const getImageData = getImageDataRef.current
+
+      if (!isOpen || !getImageData) {
+        throw new Error('Image editor is not ready')
+      }
+
+      const result = getImageData(
+        {
+          name: 'edited-image',
+          extension: 'png',
+        },
+        1,
+      )
+
+      try {
+        const canvas = result.imageData.imageCanvas
+
+        if (!canvas) {
+          throw new Error('Image canvas is unavailable')
+        }
+
+        return await canvasToFile(canvas)
+      } finally {
+        result.hideLoadingSpinner()
+      }
+    },
+  }))
 
   if (!isOpen) return null
 
@@ -52,20 +108,17 @@ export const PostImageEditor = ({ imageUrl, onSave }: PostImageEditorProps) => {
         savingPixelRatio={1}
         previewPixelRatio={1}
         observePluginContainerSize
-        onSave={(editedImageObject) => {
+        getCurrentImgDataFnRef={getImageDataRef}
+        onSave={async (editedImageObject) => {
           const canvas = editedImageObject.imageCanvas
 
-          if (!canvas) return
+          if (!canvas) {
+            throw new Error('Image canvas is unavailable')
+          }
 
-          canvas.toBlob((blob) => {
-            if (!blob) return
+          const file = await canvasToFile(canvas)
 
-            const file = new File([blob], editedImageObject.fullName ?? 'edited-image.png', {
-              type: blob.type,
-            })
-
-            onSave(file)
-          }, 'image/png')
+          onSave(file)
         }}
         onClose={() => setIsOpen(false)}
         tabsIds={['Adjust', 'Filters', 'Finetune']}

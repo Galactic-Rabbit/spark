@@ -6,6 +6,7 @@ import { Modal } from '@/shared/ui/Modal'
 
 import { CreatePostForm } from './CreatePostForm'
 import { EditStep } from './EditStep'
+import type { EditStepHandle } from './EditStep'
 
 import s from './CreatePostModal.module.css'
 
@@ -44,9 +45,13 @@ export const CreatePostModal = () => {
   const [validationError, setValidationError] = useState<string | null>(null)
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [description, setDescription] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [isPublishing, setIsPublishing] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const urlsRef = useRef<string[]>([])
+  const editStepRef = useRef<EditStepHandle>(null)
+  const isSavingRef = useRef(false)
 
   useEffect(() => {
     const urls = urlsRef
@@ -65,6 +70,7 @@ export const CreatePostModal = () => {
     setActiveImageIndex(0)
     setValidationError(null)
     setDescription('')
+    setIsPublishing(false)
     setStep('upload')
   }
 
@@ -88,12 +94,12 @@ export const CreatePostModal = () => {
     setStep('edit')
   }
 
-  const handleSaveEditedImage = (file: File, index: number) => {
+  const handleSaveEditedImage = (file: File, index: number): boolean => {
     const error = validatePostImages([file])
 
     if (error) {
       setValidationError(error)
-      return
+      return false
     }
 
     const url = URL.createObjectURL(file)
@@ -110,20 +116,72 @@ export const CreatePostModal = () => {
     }
 
     setValidationError(null)
+
+    return true
+  }
+
+  const saveCurrentImage = async (): Promise<boolean> => {
+    if (isSavingRef.current) return false
+
+    if (!editStepRef.current) {
+      setValidationError('Image editor is not ready')
+      return false
+    }
+
+    isSavingRef.current = true
+    setIsSaving(true)
+    setValidationError(null)
+
+    try {
+      const file = await editStepRef.current.save()
+
+      return handleSaveEditedImage(file, activeImageIndex)
+    } catch (error) {
+      setValidationError(error instanceof Error ? error.message : 'Failed to save image')
+
+      return false
+    } finally {
+      isSavingRef.current = false
+      setIsSaving(false)
+    }
+  }
+
+  const handleNext = async () => {
+    const saved = await saveCurrentImage()
+
+    if (saved) {
+      setStep('details')
+    }
+  }
+
+  const handleImageChange = async (index: number) => {
+    if (index === activeImageIndex || isSavingRef.current) {
+      return
+    }
+
+    const saved = await saveCurrentImage()
+
+    if (saved) {
+      setActiveImageIndex(index)
+    }
   }
 
   const handleRequestClose = () => {
+    if (isSavingRef.current || isPublishing) return
+
     setShowCloseConfirm(true)
   }
 
   const handleConfirmClose = () => {
+    if (isSavingRef.current || isPublishing) return
+
     setShowCloseConfirm(false)
     setOpen(false)
     clearImages()
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (showCloseConfirm) return
+    if (showCloseConfirm || isSavingRef.current || isPublishing) return
 
     if (nextOpen) {
       setOpen(true)
@@ -133,6 +191,8 @@ export const CreatePostModal = () => {
   }
 
   const handleBack = () => {
+    if (isSavingRef.current || isPublishing) return
+
     if (step === 'details') {
       setStep('edit')
       return
@@ -172,17 +232,32 @@ export const CreatePostModal = () => {
         headerActions={
           step !== 'upload' ? (
             <div className={s.headerActions}>
-              <button type="button" className={s.backButton} onClick={handleBack}>
+              <button
+                type="button"
+                className={s.backButton}
+                onClick={handleBack}
+                disabled={isSaving || isPublishing}
+              >
                 Back
               </button>
 
               {step === 'edit' ? (
-                <button type="button" className={s.headerButton} onClick={() => setStep('details')}>
-                  Next
+                <button
+                  type="button"
+                  className={s.headerButton}
+                  onClick={handleNext}
+                  disabled={isSaving}
+                >
+                  {isSaving ? 'Saving...' : 'Next'}
                 </button>
               ) : (
-                <button type="submit" form="create-post-form" className={s.headerButton}>
-                  Publish
+                <button
+                  type="submit"
+                  form="create-post-form"
+                  className={s.headerButton}
+                  disabled={isPublishing}
+                >
+                  {isPublishing ? 'Publishing...' : 'Publish'}
                 </button>
               )}
             </div>
@@ -243,9 +318,10 @@ export const CreatePostModal = () => {
         {step === 'edit' && (
           <div className={s.editContent}>
             <EditStep
+              ref={editStepRef}
               images={imageUrls}
               activeImageIndex={activeImageIndex}
-              onImageChange={setActiveImageIndex}
+              onImageChange={handleImageChange}
               onSave={handleSaveEditedImage}
             />
           </div>
@@ -259,6 +335,7 @@ export const CreatePostModal = () => {
               description={description}
               onDescriptionChange={setDescription}
               onSuccess={handlePublishSuccess}
+              onPendingChange={setIsPublishing}
             />
           </div>
         )}
