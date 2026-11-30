@@ -8,10 +8,11 @@ import s from './Header.module.css'
 import { useSession } from '@entities/session'
 import { NotificationBadge } from '@entities/notification'
 import { DropdownMenuCustom, DropdownMenuItem } from '@shared/ui/DropdownMenuCustom'
+import { FlagRussia, FlagUnitedKingdom } from '@shared/ui/icons'
 
 const languageOptions = [
-  { value: 'en', label: 'English' },
-  { value: 'ru', label: 'Русский' },
+  { value: 'en', label: 'English', icon: <FlagUnitedKingdom /> },
+  { value: 'ru', label: 'Русский', icon: <FlagRussia /> },
 ]
 
 export const Header = () => {
