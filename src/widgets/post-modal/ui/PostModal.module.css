@@ -13,8 +13,13 @@
   animation: post-modal-show 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.iconMenu {
-  color: var(--light-100);
+.guestModal {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(60.75rem, calc(100vw - 2rem));
+  height: min(35.25rem, calc(100vh - 2rem));
+  transform: translate(-50%, -50%);
 }
 
 @keyframes post-modal-show {

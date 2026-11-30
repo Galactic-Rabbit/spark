@@ -1,0 +1,46 @@
+.composer {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  height: 3.75rem;
+  padding: 0 1.5rem;
+  margin-top: auto;
+  border-top: 1px solid var(--dark-100);
+}
+
+.composer > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.composer input {
+  height: auto;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  color: var(--light-100);
+  outline: 0;
+  background: transparent;
+}
+
+.composer input::placeholder {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.composer input:hover,
+.composer input:focus {
+  outline: 0;
+  background: transparent;
+}
+
+.publish {
+  flex: none;
+  padding: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+  color: var(--primary-500);
+  opacity: 1;
+}
