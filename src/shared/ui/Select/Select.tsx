@@ -4,10 +4,12 @@
 import { Select } from 'radix-ui'
 import s from './Select.module.css'
 import { ArrowIosDown } from '@shared/ui/icons'
+import type { ReactNode } from 'react'
 
-type SelectOption = {
+export type SelectOption = {
   value: string
   label: string
+  icon?: ReactNode
 }
 
 type SelectProps = {
@@ -53,7 +55,14 @@ const SelectBox = ({
               {options.map((option) => (
                 <Select.Item className={s.item} key={option.value} value={option.value}>
                   <Select.ItemText>
-                    <span className={s.itemText}>{option.label}</span>
+                    <span className={s.itemContent}>
+                      {option.icon && (
+                        <span className={s.itemIcon} aria-hidden>
+                          {option.icon}
+                        </span>
+                      )}
+                      <span className={s.itemText}>{option.label}</span>
+                    </span>
                   </Select.ItemText>
                 </Select.Item>
               ))}
