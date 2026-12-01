@@ -12,18 +12,18 @@ export type EditStepHandle = {
 }
 
 type EditStepProps = {
+  files: File[]
   images: string[]
   activeImageIndex: number
   onImageChange: (index: number) => void
-  onSave: (file: File, index: number) => void
   ref?: Ref<EditStepHandle>
 }
 
 export const EditStep = ({
+  files,
   images,
   activeImageIndex,
   onImageChange,
-  onSave,
   ref,
 }: EditStepProps) => {
   const editorRef = useRef<PostImageEditorHandle>(null)
@@ -39,8 +39,9 @@ export const EditStep = ({
   }))
 
   const currentImageUrl = images[activeImageIndex]
+  const currentImage = files[activeImageIndex]
 
-  if (!currentImageUrl) return null
+  if (!currentImageUrl || !currentImage) return null
 
   return (
     <div>
@@ -49,8 +50,8 @@ export const EditStep = ({
       <PostImageEditor
         ref={editorRef}
         key={currentImageUrl}
+        image={currentImage}
         imageUrl={currentImageUrl}
-        onSave={(file) => onSave(file, activeImageIndex)}
       />
     </div>
   )

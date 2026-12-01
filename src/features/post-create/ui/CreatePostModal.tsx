@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Modal } from '@/shared/ui/Modal'
 
@@ -51,17 +51,19 @@ export const CreatePostModal = () => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const urlsRef = useRef<string[]>([])
   const editStepRef = useRef<EditStepHandle>(null)
-  const isSavingRef = useRef(false)
+  const pendingSaveRef = useRef<symbol | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const urls = urlsRef
 
     return () => {
+      pendingSaveRef.current = null
       urls.current.forEach((url) => URL.revokeObjectURL(url))
     }
   }, [])
 
   const clearImages = () => {
+    pendingSaveRef.current = null
     urlsRef.current.forEach((url) => URL.revokeObjectURL(url))
     urlsRef.current = []
 
@@ -70,6 +72,7 @@ export const CreatePostModal = () => {
     setActiveImageIndex(0)
     setValidationError(null)
     setDescription('')
+    setIsSaving(false)
     setIsPublishing(false)
     setStep('upload')
   }
@@ -120,60 +123,57 @@ export const CreatePostModal = () => {
     return true
   }
 
-  const saveCurrentImage = async (): Promise<boolean> => {
-    if (isSavingRef.current) return false
+  const saveCurrentImage = async (onSaved: () => void) => {
+    if (pendingSaveRef.current) return
 
-    if (!editStepRef.current) {
+    const editor = editStepRef.current
+    const imageUrl = urlsRef.current[activeImageIndex]
+    if (!editor || !imageUrl) {
       setValidationError('Image editor is not ready')
-      return false
+      return
     }
 
-    isSavingRef.current = true
+    const pendingSave = Symbol()
+    const isCurrentImage = () =>
+      pendingSaveRef.current === pendingSave && urlsRef.current[activeImageIndex] === imageUrl
+
+    pendingSaveRef.current = pendingSave
     setIsSaving(true)
     setValidationError(null)
 
     try {
-      const file = await editStepRef.current.save()
-
-      return handleSaveEditedImage(file, activeImageIndex)
+      const file = await editor.save()
+      if (isCurrentImage() && handleSaveEditedImage(file, activeImageIndex)) {
+        onSaved()
+      }
     } catch (error) {
-      setValidationError(error instanceof Error ? error.message : 'Failed to save image')
-
-      return false
+      if (isCurrentImage()) {
+        setValidationError(error instanceof Error ? error.message : 'Failed to save image')
+      }
     } finally {
-      isSavingRef.current = false
-      setIsSaving(false)
+      if (pendingSaveRef.current === pendingSave) {
+        pendingSaveRef.current = null
+        setIsSaving(false)
+      }
     }
   }
 
-  const handleNext = async () => {
-    const saved = await saveCurrentImage()
+  const handleNext = () => saveCurrentImage(() => setStep('details'))
 
-    if (saved) {
-      setStep('details')
-    }
-  }
-
-  const handleImageChange = async (index: number) => {
-    if (index === activeImageIndex || isSavingRef.current) {
-      return
-    }
-
-    const saved = await saveCurrentImage()
-
-    if (saved) {
-      setActiveImageIndex(index)
+  const handleImageChange = (index: number) => {
+    if (index !== activeImageIndex) {
+      return saveCurrentImage(() => setActiveImageIndex(index))
     }
   }
 
   const handleRequestClose = () => {
-    if (isSavingRef.current || isPublishing) return
+    if (pendingSaveRef.current || isPublishing) return
 
     setShowCloseConfirm(true)
   }
 
   const handleConfirmClose = () => {
-    if (isSavingRef.current || isPublishing) return
+    if (pendingSaveRef.current || isPublishing) return
 
     setShowCloseConfirm(false)
     setOpen(false)
@@ -181,7 +181,7 @@ export const CreatePostModal = () => {
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (showCloseConfirm || isSavingRef.current || isPublishing) return
+    if (showCloseConfirm || pendingSaveRef.current || isPublishing) return
 
     if (nextOpen) {
       setOpen(true)
@@ -191,7 +191,7 @@ export const CreatePostModal = () => {
   }
 
   const handleBack = () => {
-    if (isSavingRef.current || isPublishing) return
+    if (pendingSaveRef.current || isPublishing) return
 
     if (step === 'details') {
       setStep('edit')
@@ -319,10 +319,10 @@ export const CreatePostModal = () => {
           <div className={s.editContent}>
             <EditStep
               ref={editStepRef}
+              files={images}
               images={imageUrls}
               activeImageIndex={activeImageIndex}
               onImageChange={handleImageChange}
-              onSave={handleSaveEditedImage}
             />
           </div>
         )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useImperativeHandle, useRef, useState } from 'react'
+import { useImperativeHandle, useRef } from 'react'
 import type { Ref } from 'react'
 import type { getCurrentImgDataFunction } from 'react-filerobot-image-editor'
 import dynamic from 'next/dynamic'
@@ -41,48 +41,51 @@ export type PostImageEditorHandle = {
 }
 
 type PostImageEditorProps = {
+  image: File
   imageUrl: string
-  onSave: (file: File) => void
   ref?: Ref<PostImageEditorHandle>
 }
 
-const canvasToFile = (canvas: HTMLCanvasElement): Promise<File> => {
+const canvasToFile = (
+  canvas: HTMLCanvasElement,
+  name: string,
+  type: string,
+  quality?: number,
+): Promise<File> => {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error('Failed to save image'))
-        return
-      }
+    canvas.toBlob(
+      (blob) => {
+        if (!blob || blob.type !== type) {
+          reject(new Error('Failed to save image'))
+          return
+        }
 
-      resolve(
-        new File([blob], 'edited-image.png', {
-          type: 'image/png',
-        }),
-      )
-    }, 'image/png')
+        resolve(new File([blob], name, { type }))
+      },
+      type,
+      quality,
+    )
   })
 }
 
-export const PostImageEditor = ({ imageUrl, onSave, ref }: PostImageEditorProps) => {
-  const [isOpen, setIsOpen] = useState(true)
-
+export const PostImageEditor = ({ image, imageUrl, ref }: PostImageEditorProps) => {
   const getImageDataRef = useRef<getCurrentImgDataFunction | undefined>(undefined)
 
   useImperativeHandle(ref, () => ({
     save: async () => {
       const getImageData = getImageDataRef.current
 
-      if (!isOpen || !getImageData) {
+      if (!getImageData) {
         throw new Error('Image editor is not ready')
       }
 
-      const result = getImageData(
-        {
-          name: 'edited-image',
-          extension: 'png',
-        },
-        1,
-      )
+      const isJpeg = image.type === 'image/jpeg'
+      const extension = isJpeg ? 'jpeg' : 'png'
+      const quality = isJpeg ? 0.9 : undefined
+      const baseName = image.name.replace(/^(.+)\.[^.]*$/, '$1')
+      const matchingExtension = isJpeg ? /\.jpe?g$/i : /\.png$/i
+      const fileName = matchingExtension.test(image.name) ? image.name : `${baseName}.${extension}`
+      const result = getImageData({ name: baseName, extension, quality }, 1, true)
 
       try {
         const canvas = result.imageData.imageCanvas
@@ -91,14 +94,12 @@ export const PostImageEditor = ({ imageUrl, onSave, ref }: PostImageEditorProps)
           throw new Error('Image canvas is unavailable')
         }
 
-        return await canvasToFile(canvas)
+        return await canvasToFile(canvas, fileName, image.type, quality)
       } finally {
         result.hideLoadingSpinner()
       }
     },
   }))
-
-  if (!isOpen) return null
 
   return (
     <div className={s.editorContainer}>
@@ -109,18 +110,7 @@ export const PostImageEditor = ({ imageUrl, onSave, ref }: PostImageEditorProps)
         previewPixelRatio={1}
         observePluginContainerSize
         getCurrentImgDataFnRef={getImageDataRef}
-        onSave={async (editedImageObject) => {
-          const canvas = editedImageObject.imageCanvas
-
-          if (!canvas) {
-            throw new Error('Image canvas is unavailable')
-          }
-
-          const file = await canvasToFile(canvas)
-
-          onSave(file)
-        }}
-        onClose={() => setIsOpen(false)}
+        removeSaveButton
         tabsIds={['Adjust', 'Filters', 'Finetune']}
         defaultTabId="Adjust"
         defaultToolId="Crop"
