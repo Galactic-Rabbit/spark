@@ -36,8 +36,13 @@ const validatePostImages = (files: File[]): string | null => {
   return null
 }
 
-export const CreatePostModal = () => {
-  const [open, setOpen] = useState(false)
+type CreatePostModalProps = {
+  // Родитель управляет открытием; onClose вызывается после Discard или публикации.
+  open: boolean
+  onClose: () => void
+}
+
+export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
   const [step, setStep] = useState<Step>('upload')
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
@@ -176,16 +181,14 @@ export const CreatePostModal = () => {
     if (pendingSaveRef.current || isPublishing) return
 
     setShowCloseConfirm(false)
-    setOpen(false)
     clearImages()
+    onClose()
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (showCloseConfirm || pendingSaveRef.current || isPublishing) return
 
-    if (nextOpen) {
-      setOpen(true)
-    } else {
+    if (!nextOpen) {
       handleRequestClose()
     }
   }
@@ -208,8 +211,8 @@ export const CreatePostModal = () => {
 
   const handlePublishSuccess = () => {
     setShowCloseConfirm(false)
-    setOpen(false)
     clearImages()
+    onClose()
   }
 
   const modalClassName =
@@ -217,10 +220,6 @@ export const CreatePostModal = () => {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>
-        Create post
-      </button>
-
       <Modal
         open={open}
         onOpenChange={handleOpenChange}
