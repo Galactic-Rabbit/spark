@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as NavigationMenu from '@radix-ui/react-navigation-menu'
@@ -19,11 +20,12 @@ import {
   TrendingUp,
 } from '@shared/ui/icons'
 import { LogoutButton } from '@features/auth-logout'
+import { CreatePostModal } from '@features/post-create'
 import { useSession } from '@entities/session'
 
 type MenuItem = {
   label: string
-  href: string
+  href: string | null
   icon: ({ className }: { className?: string }) => React.ReactNode
   iconActive?: ({ className }: { className?: string }) => React.ReactNode
   isGroupStart?: boolean
@@ -33,7 +35,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   // Группа 1: Feed
   { label: 'Feed', href: '/feed', icon: Home, iconActive: HomeFill },
-  { label: 'Create', href: '/create', icon: PlusSquare, iconActive: PlusSquareFill },
+  { label: 'Create', href: null, icon: PlusSquare, iconActive: PlusSquareFill },
   { label: 'My Profile', href: '/profile', icon: Person, iconActive: PersonFill },
   { label: 'Messenger', href: '/messenger', icon: MessageCircle, iconActive: MessageCircleFill },
   { label: 'Search', href: '/search', icon: Search },
@@ -43,49 +45,67 @@ const menuItems: MenuItem[] = [
 ]
 
 export const Sidebar = () => {
+  // Sidebar используется в нескольких layout, поэтому он сам хранит состояние модалки Create.
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
   const pathname = usePathname()
   const { user } = useSession()
   const userId = user?.userId
 
   return (
-    <aside className={s.sidebar}>
-      <NavigationMenu.Root className={s.navRoot}>
-        <NavigationMenu.List className={s.navList}>
-          {menuItems.map((item, index) => {
-            const isProfile = item.label === 'My Profile'
-            const href = isProfile && userId != null ? `/profile/${userId}` : item.href
-            const isActive = pathname === href
-            const Icon = isActive && item.iconActive ? item.iconActive : item.icon
-            const isFirstInGroup = item.isGroupStart && index > 0
+    <>
+      <aside className={s.sidebar}>
+        <NavigationMenu.Root className={s.navRoot}>
+          <NavigationMenu.List className={s.navList}>
+            {menuItems.map((item, index) => {
+              const isProfile = item.label === 'My Profile'
+              const href = isProfile && userId != null ? `/profile/${userId}` : item.href
+              const isActive = href === null ? isCreateOpen : !isCreateOpen && pathname === href
+              const Icon = isActive && item.iconActive ? item.iconActive : item.icon
+              const isFirstInGroup = item.isGroupStart && index > 0
 
-            return (
-              <NavigationMenu.Item
-                key={item.label}
-                className={`${s.navItem} ${isFirstInGroup ? s.groupStart : ''}`}
-              >
-                <NavigationMenu.Link asChild>
-                  <Link
-                    href={href}
-                    className={`
+              return (
+                <NavigationMenu.Item
+                  key={item.label}
+                  className={`${s.navItem} ${isFirstInGroup ? s.groupStart : ''}`}
+                >
+                  {href === null ? (
+                    <button
+                      type="button"
+                      className={`${s.navLink} ${s.createButton} ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'}`}
+                      aria-haspopup="dialog"
+                      aria-expanded={isCreateOpen}
+                      onClick={() => setIsCreateOpen(true)}
+                    >
+                      <Icon className={s.icon} />
+                      <span className={s.label}>{item.label}</span>
+                    </button>
+                  ) : (
+                    <NavigationMenu.Link asChild>
+                      <Link
+                        href={href}
+                        className={`
     ${s.navLink} 
     ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'} 
     ${item.disabled ? s.disabled : ''}
     
 `}
-                  >
-                    {Icon && <Icon className={s.icon} />}
-                    <span className={s.label}>{item.label}</span>
-                  </Link>
-                </NavigationMenu.Link>
-              </NavigationMenu.Item>
-            )
-          })}
+                      >
+                        <Icon className={s.icon} />
+                        <span className={s.label}>{item.label}</span>
+                      </Link>
+                    </NavigationMenu.Link>
+                  )}
+                </NavigationMenu.Item>
+              )
+            })}
 
-          <NavigationMenu.Item className={`${s.navItem} ${s.logoutSection}`}>
-            <LogoutButton />
-          </NavigationMenu.Item>
-        </NavigationMenu.List>
-      </NavigationMenu.Root>
-    </aside>
+            <NavigationMenu.Item className={`${s.navItem} ${s.logoutSection}`}>
+              <LogoutButton />
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+        </NavigationMenu.Root>
+      </aside>
+      <CreatePostModal open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+    </>
   )
 }

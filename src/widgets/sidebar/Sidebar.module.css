@@ -50,6 +50,15 @@
   transition: all 0.1s ease;
 }
 
+.createButton {
+  padding: 0;
+  text-align: left;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
 /* --- Иконка --- */
 .icon {
   flex-shrink: 0;
