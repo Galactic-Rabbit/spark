@@ -3,3 +3,28 @@
   height: 40.625rem;
   overflow: hidden;
 }
+
+.editorContainer :global(.FIE_tabs_navbar) {
+  box-shadow: none;
+}
+
+.editorContainer :global(.FIE_tab[aria-selected='true'] *) {
+  color: var(--light-100);
+}
+
+.editorContainer :global(.FIE_tools-bar [aria-selected]:focus-within) {
+  background: var(--primary-500);
+}
+
+.editorContainer :global(.FIE_tools-bar [aria-selected='true'] *) {
+  color: var(--light-100);
+}
+
+.editorContainer :global(.FIE_buttons-history-btns button:disabled svg) {
+  color: var(--light-100);
+  opacity: 0.5;
+}
+
+.editorContainer :global(.FIE_canvas-container > div > div) {
+  background: var(--dark-900);
+}
