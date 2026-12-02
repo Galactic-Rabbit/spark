@@ -59,7 +59,7 @@ export const Sidebar = () => {
             {menuItems.map((item, index) => {
               const isProfile = item.label === 'My Profile'
               const href = isProfile && userId != null ? `/profile/${userId}` : item.href
-              const isActive = href !== null && pathname === href
+              const isActive = href === null ? isCreateOpen : !isCreateOpen && pathname === href
               const Icon = isActive && item.iconActive ? item.iconActive : item.icon
               const isFirstInGroup = item.isGroupStart && index > 0
 
@@ -71,7 +71,7 @@ export const Sidebar = () => {
                   {href === null ? (
                     <button
                       type="button"
-                      className={`${s.navLink} text-regular-sm`}
+                      className={`${s.navLink} ${s.createButton} ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'}`}
                       aria-haspopup="dialog"
                       aria-expanded={isCreateOpen}
                       onClick={() => setIsCreateOpen(true)}
