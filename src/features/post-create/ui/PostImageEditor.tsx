@@ -12,9 +12,15 @@ const FilerobotImageEditor = dynamic(() => import('react-filerobot-image-editor'
 const editorTheme = {
   palette: {
     'bg-primary': '#333333',
-    'bg-secondary': '#171717',
+    'bg-secondary': '#333333',
+    'bg-stateless': '#333333',
+    'bg-active': 'var(--primary-500)',
+    'bg-hover': 'var(--primary-500)',
     'bg-primary-active': '#397DF6',
     'bg-primary-hover': '#444444',
+
+    'txt-primary': 'var(--light-100)',
+    'icon-primary': 'var(--light-100)',
 
     'accent-primary': '#397DF6',
     'accent-primary-active': '#2F68CC',
