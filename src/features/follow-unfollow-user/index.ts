@@ -1,3 +1,4 @@
 export { FollowUnfollowUserButton } from './ui/FollowUnfollowUserButton'
-export { useFollowUser } from './model/useFollowUnfollowUser'
-export { useUnfollowUser } from './model/useFollowUnfollowUser'
+export { useToggleFollowUser } from './model/useToggleFollowUser'
+export { useFollowUser } from './model/useToggleFollowUser'
+export { useUnfollowUser } from './model/useToggleFollowUser'

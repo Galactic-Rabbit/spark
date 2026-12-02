@@ -1,8 +1,5 @@
 import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  followUserFn,
-  unfollowUserFn,
-} from '@features/follow-unfollow-user/api/follow-unfollow-user.mutation'
+import { toggleFollowUserFn } from '@features/follow-unfollow-user/api/follow-unfollow-user.mutation'
 
 const invalidateFollowQueries = (queryClient: QueryClient, selectedUserId: number) => {
   queryClient.invalidateQueries({ queryKey: ['users', selectedUserId] })
@@ -11,18 +8,14 @@ const invalidateFollowQueries = (queryClient: QueryClient, selectedUserId: numbe
   queryClient.invalidateQueries({ queryKey: ['user', 'profile', String(selectedUserId)] })
 }
 
-export const useFollowUser = () => {
+export const useToggleFollowUser = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: followUserFn,
+    mutationFn: toggleFollowUserFn,
     onSuccess: (_, selectedUserId) => invalidateFollowQueries(queryClient, selectedUserId),
   })
 }
 
-export const useUnfollowUser = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: unfollowUserFn,
-    onSuccess: (_, selectedUserId) => invalidateFollowQueries(queryClient, selectedUserId),
-  })
-}
+// Обратная совместимость: подписка и отписка — один и тот же toggle-запрос.
+export const useFollowUser = useToggleFollowUser
+export const useUnfollowUser = useToggleFollowUser

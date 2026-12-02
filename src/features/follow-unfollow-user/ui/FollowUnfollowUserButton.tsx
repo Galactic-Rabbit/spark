@@ -3,8 +3,8 @@
 import { Button } from '@shared/ui/Button'
 import { DropdownMenuItem } from '@shared/ui/DropdownMenuCustom'
 import { PersonAdd, PersonRemove } from '@shared/ui/icons'
-import { useFollowUser, useUnfollowUser } from '../model/useFollowUnfollowUser'
 import s from './FollowUnfollowUserButton.module.css'
+import { useToggleFollowUser } from '@features/follow-unfollow-user'
 
 type Props = {
   userId: number
@@ -21,20 +21,14 @@ export const FollowUnfollowUserButton = ({
   className,
   onSuccess,
 }: Props) => {
-  const { mutateAsync: follow, isPending: isFollowPending } = useFollowUser()
-  const { mutateAsync: unfollow, isPending: isUnfollowPending } = useUnfollowUser()
+  const { mutateAsync: toggleFollow, isPending } = useToggleFollowUser()
 
-  const isPending = isFollowPending || isUnfollowPending
   const label = isFollowing ? 'Unfollow' : 'Follow'
   const Icon = isFollowing ? PersonRemove : PersonAdd
 
   const handleFollowToggle = async () => {
     try {
-      if (isFollowing) {
-        await unfollow(userId)
-      } else {
-        await follow(userId)
-      }
+      await toggleFollow(userId)
       onSuccess?.()
     } catch (error) {
       console.error('Failed to change follow state', error)
