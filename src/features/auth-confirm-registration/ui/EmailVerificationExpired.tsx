@@ -11,6 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { isApiError } from '@shared/api/apiError'
 import { Modal } from '@shared/ui/Modal'
 import { useState } from 'react'
+import { FormError } from '@shared/ui/FormError'
 
 type Props = {
   email?: string | null
@@ -98,12 +99,14 @@ export const EmailVerificationExpired = ({ email: emailDefault }: Props) => {
             Resend verification link
           </Button>
           {errors.root?.serverError && (
-            <span className={s.errorText}>{errors.root.serverError.message}</span>
+            <FormError error={errors.root.serverError.message} className={s.formError} />
           )}
+
           {isPaused && (
-            <span className={s.errorText}>
-              {"No internet connection. We'll send the form once you're back online"}
-            </span>
+            <FormError
+              error={"No internet connection. We'll send the form once you're back online"}
+              className={s.formError}
+            />
           )}
         </form>
 
