@@ -12,6 +12,7 @@ import { RegisterFormData, registerSchema } from '../model/register.schema'
 import { Modal } from '@/shared/ui/Modal'
 import { isApiError } from '@shared/api/apiError'
 import { AuthFormWrapper } from '@/shared/ui/AuthFormWrapper'
+import { FormError } from '@shared/ui/FormError'
 
 const REGISTER_FIELDS = ['userName', 'email', 'password'] as const
 type RegisterField = (typeof REGISTER_FIELDS)[number]
@@ -134,19 +135,16 @@ export const RegisterForm = () => {
               </Link>
             </span>
           </div>
-
-          {errors.terms && <span className={s.errorText}>{errors.terms.message}</span>}
-
+          {errors.terms && <FormError error={errors.terms.message} />}
           <Button variant="primary" type="submit" disabled={!isValid || isPending}>
             Sign Up
           </Button>
-          {errors.root?.serverError && (
-            <span className={s.errorText}>{errors.root.serverError.message}</span>
-          )}
+          {errors.root?.serverError && <FormError error={errors.root.serverError.message} />}
+
           {isPaused && (
-            <span className={s.errorText}>
-              {"No internet connection. We'll send the form once you're back online"}
-            </span>
+            <FormError
+              error={"No internet connection. We'll send the form once you're back online"}
+            />
           )}
         </form>
 
