@@ -1,5 +1,5 @@
-import { getLatestPosts } from '@entities/post/api/getLatestPosts.server'
 import { MainPage } from '@pages/main'
+import { getLatestPosts } from '@entities/post'
 
 /*
   Главная — публичная страница: рендерится на сервере (SSG/ISR).
