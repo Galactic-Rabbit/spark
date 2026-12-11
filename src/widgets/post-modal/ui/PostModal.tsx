@@ -11,10 +11,11 @@ import { useState } from 'react'
 import { PostActions } from '@widgets/post-actions'
 import { PostModalMenu } from './PostModalMenu'
 import { CommentCreateForm } from '@features/comment-create'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 type Props = {
-  onClose: () => void
-  openedPost: Post | undefined
+  onClose?: () => void
+  openedPost: Post | null
 }
 
 type PostModalAction = 'edit' | 'delete' | null
@@ -22,13 +23,27 @@ type PostModalAction = 'edit' | 'delete' | null
 export const PostModal = ({ onClose, openedPost }: Props) => {
   const [activeAction, setActiveAction] = useState<PostModalAction>(null)
   const { isAuthorized } = useSession()
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   const closeAction = () => setActiveAction(null)
 
   const handleClose = () => {
     closeAction()
-    onClose()
+    const params = new URLSearchParams(searchParams.toString())
+
+    params.delete('postId')
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
+
+  // const handleClose = () => {
+  //   closeAction()
+  //   onClose && onClose()
+  // }
 
   return (
     <>
