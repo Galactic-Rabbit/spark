@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Radio, RadioGroup } from '@shared/ui/RadioGroup'
 import s from './AcoountManagement.module.css'
+import { Button } from '@shared/ui/Button'
+import { Paypal, Stripe } from '@shared/ui/icons'
 
 export const AccountManagementTab = () => {
   const [accountType, setAccountType] = useState('personal')
@@ -21,6 +23,15 @@ export const AccountManagementTab = () => {
             <Radio value="$50 per 7 Day" label="$50 per 7 Day" />
             <Radio value="$100 per month" label="$100 per month" />
           </RadioGroup>
+          <div className={s.buttonWrapper}>
+            <Button variant={'secondary'} className={s.button}>
+              <Paypal />
+            </Button>
+            <p className={'text-regular-sm'}>Or</p>
+            <Button variant={'secondary'} className={s.button}>
+              <Stripe />
+            </Button>
+          </div>
         </div>
       )}
     </div>

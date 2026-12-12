@@ -6,3 +6,21 @@
 .wrapperCost {
   margin-top: 2.625rem;
 }
+
+.buttonWrapper {
+  display: flex;
+  flex-direction: row;
+  gap: 3.4rem;
+  align-items: center;
+  justify-content: end;
+  margin-top: 1.55rem;
+}
+
+.button {
+  min-width: 6rem;
+  height: 4rem;
+  padding: 0.5rem;
+  background-color: var(--dark-500);
+  border: 1px solid var(--dark-300);
+  border-radius: 2px;
+}
