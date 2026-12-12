@@ -24,3 +24,25 @@
   border: 1px solid var(--dark-300);
   border-radius: 2px;
 }
+
+.modal {
+  max-width: 24rem;
+  max-height: 16rem;
+}
+
+.wrapperBtnCheck {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.buttonOk {
+  max-width: 4.5rem;
+  max-height: 2.25rem;
+}
+
+.buttonError {
+  width: 100%;
+  margin-top: 3.4rem;
+}
