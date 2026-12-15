@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as NavigationMenu from '@radix-ui/react-navigation-menu'
@@ -20,12 +19,11 @@ import {
   TrendingUp,
 } from '@shared/ui/icons'
 import { LogoutButton } from '@features/auth-logout'
-import { CreatePostModal } from '@features/post-create'
 import { useSession } from '@entities/session'
 
 type MenuItem = {
   label: string
-  href: string | null
+  href: string
   icon: ({ className }: { className?: string }) => React.ReactNode
   iconActive?: ({ className }: { className?: string }) => React.ReactNode
   isGroupStart?: boolean
@@ -35,7 +33,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   // Группа 1: Feed
   { label: 'Feed', href: '/feed', icon: Home, iconActive: HomeFill },
-  { label: 'Create', href: null, icon: PlusSquare, iconActive: PlusSquareFill },
+  { label: 'Create', href: '', icon: PlusSquare, iconActive: PlusSquareFill },
   { label: 'My Profile', href: '/profile', icon: Person, iconActive: PersonFill },
   { label: 'Messenger', href: '/messenger', icon: MessageCircle, iconActive: MessageCircleFill },
   { label: 'Search', href: '/search', icon: Search },
@@ -46,7 +44,7 @@ const menuItems: MenuItem[] = [
 
 export const Sidebar = () => {
   // Sidebar используется в нескольких layout, поэтому он сам хранит состояние модалки Create.
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  // const [isCreateOpen, setIsCreateOpen] = useState(false)
   const pathname = usePathname()
   const { user } = useSession()
   const userId = user?.userId
@@ -57,9 +55,19 @@ export const Sidebar = () => {
         <NavigationMenu.Root className={s.navRoot}>
           <NavigationMenu.List className={s.navList}>
             {menuItems.map((item, index) => {
-              const isProfile = item.label === 'My Profile'
-              const href = isProfile && userId != null ? `/profile/${userId}` : item.href
-              const isActive = href === null ? isCreateOpen : !isCreateOpen && pathname === href
+              let href: string
+              if (item.label === 'My Profile' && userId != null) {
+                href = `/profile/${userId}`
+              } else if (item.label === 'Create' && userId != null) {
+                href = `/profile/${userId}?action=create`
+              } else {
+                href = item.href
+              }
+              // const isProfile = item.label === 'My Profile'
+              // const href = isProfile && userId != null ? `/profile/${userId}` : item.href
+              const isCreatedPost = pathname === `/profile/${userId}?action=create`
+              const isActive = isCreatedPost
+              //|| pathname === href
               const Icon = isActive && item.iconActive ? item.iconActive : item.icon
               const isFirstInGroup = item.isGroupStart && index > 0
 
@@ -68,33 +76,32 @@ export const Sidebar = () => {
                   key={item.label}
                   className={`${s.navItem} ${isFirstInGroup ? s.groupStart : ''}`}
                 >
-                  {href === null ? (
-                    <button
-                      type="button"
-                      className={`${s.navLink} ${s.createButton} ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'}`}
-                      aria-haspopup="dialog"
-                      aria-expanded={isCreateOpen}
-                      onClick={() => setIsCreateOpen(true)}
-                    >
-                      <Icon className={s.icon} />
-                      <span className={s.label}>{item.label}</span>
-                    </button>
-                  ) : (
-                    <NavigationMenu.Link asChild>
-                      <Link
-                        href={href}
-                        className={`
+                  {/*{href === null ? (*/}
+                  {/*  <button*/}
+                  {/*    type="button"*/}
+                  {/*    className={`${s.navLink} ${s.createButton} ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'}`}*/}
+                  {/*    aria-haspopup="dialog"*/}
+                  {/*    aria-expanded={isCreateOpen}*/}
+                  {/*    onClick={() => setIsCreateOpen(true)}*/}
+                  {/*  >*/}
+                  {/*    <Icon className={s.icon} />*/}
+                  {/*    <span className={s.label}>{item.label}</span>*/}
+                  {/*  </button>*/}
+                  {/*) : (*/}
+                  <NavigationMenu.Link asChild>
+                    <Link
+                      href={href}
+                      className={`
     ${s.navLink} 
     ${isActive ? `${s.active} text-bold-sm` : 'text-regular-sm'} 
     ${item.disabled ? s.disabled : ''}
     
 `}
-                      >
-                        <Icon className={s.icon} />
-                        <span className={s.label}>{item.label}</span>
-                      </Link>
-                    </NavigationMenu.Link>
-                  )}
+                    >
+                      <Icon className={s.icon} />
+                      <span className={s.label}>{item.label}</span>
+                    </Link>
+                  </NavigationMenu.Link>
                 </NavigationMenu.Item>
               )
             })}
@@ -105,7 +112,7 @@ export const Sidebar = () => {
           </NavigationMenu.List>
         </NavigationMenu.Root>
       </aside>
-      <CreatePostModal open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      {/*<CreatePostModal open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />*/}
     </>
   )
 }

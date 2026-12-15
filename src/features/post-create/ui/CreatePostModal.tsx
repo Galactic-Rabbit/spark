@@ -5,10 +5,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from '@/shared/ui/Modal'
 
 import { CreatePostForm } from './CreatePostForm'
-import { EditStep } from './EditStep'
 import type { EditStepHandle } from './EditStep'
+import { EditStep } from './EditStep'
 
 import s from './CreatePostModal.module.css'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 type Step = 'upload' | 'edit' | 'details'
 
@@ -39,10 +40,10 @@ const validatePostImages = (files: File[]): string | null => {
 type CreatePostModalProps = {
   // Родитель управляет открытием; onClose вызывается после Discard или публикации.
   open: boolean
-  onClose: () => void
+  // onClose?: () => void
 }
 
-export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
+export const CreatePostModal = ({ open }: CreatePostModalProps) => {
   const [step, setStep] = useState<Step>('upload')
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
@@ -52,6 +53,10 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
   const [description, setDescription] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
+
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const urlsRef = useRef<string[]>([])
@@ -182,7 +187,14 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
 
     setShowCloseConfirm(false)
     clearImages()
-    onClose()
+    //onClose()
+    const params = new URLSearchParams(searchParams.toString())
+    console.log(params)
+    params.delete('action')
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -212,7 +224,13 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
   const handlePublishSuccess = () => {
     setShowCloseConfirm(false)
     clearImages()
-    onClose()
+    const params = new URLSearchParams(searchParams.toString())
+
+    params.delete('action')
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
   const modalClassName =
@@ -346,7 +364,7 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
         )}
       </Modal>
 
-      <Modal open={showCloseConfirm} onOpenChange={setShowCloseConfirm} title="Close publication?">
+      <Modal open={showCloseConfirm} onOpenChange={handleConfirmClose} title="Close publication?">
         <p>
           Do you really want to close the creation of a publication? If you close, everything will
           be deleted.
@@ -361,7 +379,7 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
             Continue editing
           </button>
 
-          <button type="button" className={s.discardButton} onClick={handleConfirmClose}>
+          <button type="button" className={s.discardButton} onClick={() => handleConfirmClose()}>
             Discard
           </button>
         </div>
