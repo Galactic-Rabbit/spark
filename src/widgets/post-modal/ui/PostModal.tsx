@@ -3,24 +3,22 @@
 import { Post, PostDetails } from '@entities/post'
 import { useSession } from '@entities/session'
 import { DeletePostModal } from '@features/post-delete'
-import { EditPostModal } from '@features/post-edit'
 import { ModalBase } from '@shared/ui/ModalBase'
 import { CommentList } from '@widgets/comment-list'
 import s from './PostModal.module.css'
-import { useState } from 'react'
 import { PostActions } from '@widgets/post-actions'
 import { PostModalMenu } from './PostModalMenu'
 import { CommentCreateForm } from '@features/comment-create'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
 
 type Props = {
-  onClose?: () => void
   openedPost: Post | null
 }
 
 type PostModalAction = 'edit' | 'delete' | null
 
-export const PostModal = ({ onClose, openedPost }: Props) => {
+export const PostModal = ({ openedPost }: Props) => {
   const [activeAction, setActiveAction] = useState<PostModalAction>(null)
   const { isAuthorized } = useSession()
   const router = useRouter()
@@ -30,7 +28,6 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
   const closeAction = () => setActiveAction(null)
 
   const handleClose = () => {
-    closeAction()
     const params = new URLSearchParams(searchParams.toString())
 
     params.delete('postId')
@@ -40,10 +37,15 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
-  // const handleClose = () => {
-  //   closeAction()
-  //   onClose && onClose()
-  // }
+  const handleEdit = () => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    params.set('action', 'edit')
+
+    router.push(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    })
+  }
 
   return (
     <>
@@ -60,7 +62,7 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
             postMenu={
               <PostModalMenu
                 openedPost={openedPost}
-                onEdit={() => setActiveAction('edit')}
+                onEdit={() => handleEdit()}
                 onDelete={() => setActiveAction('delete')}
               />
             }
@@ -78,13 +80,6 @@ export const PostModal = ({ onClose, openedPost }: Props) => {
           />
         )}
       </ModalBase>
-      {openedPost && (
-        <EditPostModal
-          open={activeAction === 'edit'}
-          post={openedPost}
-          onOpenChange={closeAction}
-        />
-      )}
       {openedPost && (
         <DeletePostModal
           postId={openedPost.id}
