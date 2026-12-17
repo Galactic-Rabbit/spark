@@ -8,7 +8,7 @@ import { getUserPosts } from './getUserPosts'
 */
 export const useGetUserPosts = (userId: number) => {
   return useInfiniteQuery({
-    queryKey: ['user-posts', userId],
+    queryKey: ['posts', 'user-posts', userId],
     queryFn: ({ pageParam }) => getUserPosts(userId, pageParam),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {

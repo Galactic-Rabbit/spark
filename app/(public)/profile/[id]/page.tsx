@@ -15,7 +15,7 @@ export default async function Profile({ params, searchParams }: Props) {
   const { postId, action } = await searchParams
   console.log(action)
   const { post, error } = postId ? await getPostById(Number(postId)) : { post: null, error: null }
-  const isPostOpen = Boolean(postId) && !action && post
+  const isPostOpen = Boolean(postId) && (!action || action === 'delete') && post
   const isEditOpen = Boolean(postId) && action === 'edit' && post
   const isCreateOpen = !postId && action === 'create'
   const isDeleteOpen = Boolean(postId) && action === 'delete' && post

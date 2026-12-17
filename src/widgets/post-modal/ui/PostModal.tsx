@@ -2,7 +2,6 @@
 
 import { Post, PostDetails } from '@entities/post'
 import { useSession } from '@entities/session'
-import { DeletePostModal } from '@features/post-delete'
 import { ModalBase } from '@shared/ui/ModalBase'
 import { CommentList } from '@widgets/comment-list'
 import s from './PostModal.module.css'
@@ -37,10 +36,21 @@ export const PostModal = ({ openedPost }: Props) => {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
+  //переименовать, название тут не отражает сути
   const handleEdit = () => {
     const params = new URLSearchParams(searchParams.toString())
 
     params.set('action', 'edit')
+
+    router.push(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    })
+  }
+
+  const handleDelete = () => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    params.set('action', 'delete')
 
     router.push(`${pathname}?${params.toString()}`, {
       scroll: false,
@@ -63,7 +73,7 @@ export const PostModal = ({ openedPost }: Props) => {
               <PostModalMenu
                 openedPost={openedPost}
                 onEdit={() => handleEdit()}
-                onDelete={() => setActiveAction('delete')}
+                onDelete={() => handleDelete()}
               />
             }
             comments={<CommentList />}
@@ -80,14 +90,14 @@ export const PostModal = ({ openedPost }: Props) => {
           />
         )}
       </ModalBase>
-      {openedPost && (
-        <DeletePostModal
-          postId={openedPost.id}
-          open={activeAction === 'delete'}
-          onClose={closeAction}
-          onSuccess={handleClose}
-        />
-      )}
+      {/*{openedPost && (*/}
+      {/*  <DeletePostModal*/}
+      {/*    postId={openedPost.id}*/}
+      {/*    open={activeAction === 'delete'}*/}
+      {/*    onClose={closeAction}*/}
+      {/*    onSuccess={handleClose}*/}
+      {/*  />*/}
+      {/*)}*/}
     </>
   )
 }
