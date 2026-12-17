@@ -75,3 +75,8 @@
 .containerCurrentSub {
   margin: 1.875rem 0 1.43rem;
 }
+
+.warning {
+  margin-top: 0.75rem;
+  color: var(--light-900);
+}
