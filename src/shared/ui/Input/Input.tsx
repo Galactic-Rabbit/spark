@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import s from './Input.module.css'
 import { Eye, EyeOff, Search } from '@shared/ui/icons'
+import { FormError } from '@shared/ui/FormError'
 
 type InputVariant = 'text' | 'password' | 'search'
 
@@ -70,7 +71,7 @@ export const Input = ({
         />
         {renderShowPassword()}
       </div>
-      {error && <span className={s.errorText}>{errorText}</span>}
+      {error && <FormError error={errorText} />}
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { usePasswordRecoveryResendingMutation } from '../api/usePasswordRecovery
 import { forgotPasswordSchema, ForgotPasswordValues } from '../model/forgotPassword.schema'
 import s from './ForgotPassword.module.css'
 import { isApiError } from '@shared/api/apiError'
+import { FormError } from '@shared/ui/FormError'
 
 export const ForgotPasswordForm = () => {
   const [error, setError] = useState<string | null>(null)
@@ -100,11 +101,7 @@ export const ForgotPasswordForm = () => {
           <Button as={Link} href="/login" variant="textButton" className={s.link}>
             Back to Sign In
           </Button>
-          {error && (
-            <p className={`text-regular-sm ${s.error}`} role="alert">
-              {error}
-            </p>
-          )}
+          {error && <FormError error={error} />}
           {!isResend && (
             <Controller
               control={emailControl}

@@ -11,6 +11,7 @@ import { useCheckRecoveryCodeQuery } from '../api/useCheckRecoveryCode.query'
 import { usePasswordRecoveryMutation } from '../api/usePasswordRecovery.mutation'
 import { PasswordRecoveryData, recoverySchema } from '../model/recovery.schema'
 import s from './PasswordRecovery.module.css'
+import { FormError } from '@shared/ui/FormError'
 
 export const PasswordRecoveryForm = () => {
   const router = useRouter()
@@ -97,11 +98,7 @@ export const PasswordRecoveryForm = () => {
         <p className={`text-regular-sm ${s.text}`}>
           Your password must be between 6 and 20 characters
         </p>
-        {error && (
-          <p className={`text-regular-sm ${s.error}`} role="alert">
-            {error}
-          </p>
-        )}
+        {error && <FormError error={error} />}
         <Button type={'submit'} disabled={isPasswordSubmitting} className={s.btnNewPassword}>
           {isPasswordSubmitting ? 'Creating...' : 'Create new password'}
         </Button>

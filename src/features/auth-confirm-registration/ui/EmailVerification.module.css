@@ -55,14 +55,8 @@
   margin-top: 1.5rem;
 }
 
-.errorText {
-  display: block;
+.content .formError {
   margin-top: 0.75rem;
-  font-family: var(--font-family);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-sm);
-  color: var(--danger-500);
   text-align: center;
 }
 
