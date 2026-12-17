@@ -8,3 +8,5 @@ export { POST_DESCRIPTION_MAX_LENGTH, POST_DESCRIPTION_MIN_LENGTH } from './mode
 export { getUserPosts } from './api/getUserPosts'
 export { useGetUserPosts } from './api/useGetUserPosts.query'
 export { useGetPostLikes } from './api/useGetPostLikes.query'
+export { getPostById } from './api/getPostById.server'
+export { getLatestPosts } from './api/getLatestPosts.server'

@@ -1,7 +1,6 @@
 'use client'
 
 import { Post, PostCard, PostThumbnail } from '@entities/post'
-import { PostModal } from '@widgets/post-modal'
 import { useState } from 'react'
 import { useInfiniteScroll } from '@shared/lib/useInfiniteScroll'
 import s from './PostList.module.css'
@@ -60,7 +59,7 @@ export const PostList = ({
       {/* Сентинел рендерим только если есть куда грузить */}
       {hasMore && <div ref={sentinelRef} className={s.sentinel} />}
 
-      <PostModal openedPost={openedPost} onClose={() => setOpenedPostId(null)} />
+      {/*<PostModal openedPost={openedPost} onClose={() => setOpenedPostId(null)} />*/}
     </div>
   )
 }

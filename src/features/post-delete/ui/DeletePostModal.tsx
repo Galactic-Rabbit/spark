@@ -1,29 +1,52 @@
-//тут описываем ВСЮ логику мутации
+'use client'
 
-import { useDeletePostMutation } from '../api/useDeletePost.mutation'
 import { Button } from '@shared/ui/Button'
 import s from './DeletePostModal.module.css'
 import { Modal } from '@shared/ui/Modal'
 import { useState } from 'react'
 import { isApiError } from '@shared/api/apiError'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useDeletePostMutation } from '@features/post-delete'
 
 type Props = {
   postId: number
   open: boolean
-  onClose: () => void
-  onSuccess?: () => void
 }
 
-export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => {
+export const DeletePostModal = ({ postId, open }: Props) => {
   const [error, setError] = useState<string | null>(null)
   const { mutateAsync, isPending } = useDeletePostMutation()
+
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const handleSuccessDeletePost = () => {
+    const params = new URLSearchParams(searchParams.toString())
+    console.log(params)
+    params.delete('postId')
+    params.delete('action')
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
+
+  const handleCancelDeletePost = () => {
+    const params = new URLSearchParams(searchParams.toString())
+    console.log(params)
+    params.delete('action')
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
 
   const handleDelete = async () => {
     setError(null)
     try {
       await mutateAsync(postId)
-      onClose()
-      onSuccess?.()
+      handleSuccessDeletePost()
     } catch (error) {
       setError(isApiError(error) ? error.message : 'Something went wrong. Please try again.')
     }
@@ -32,7 +55,7 @@ export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => 
   return (
     <Modal
       open={open}
-      onOpenChange={(o) => !o && onClose?.()}
+      onOpenChange={() => handleCancelDeletePost()}
       className={s.modal}
       title={'Delete post'}
     >
@@ -46,7 +69,7 @@ export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => 
         <Button variant="outline" onClick={handleDelete} disabled={isPending} className={s.button}>
           Yes
         </Button>
-        <Button variant="primary" onClick={onClose} className={s.button}>
+        <Button variant="primary" onClick={handleCancelDeletePost} className={s.button}>
           No
         </Button>
       </div>

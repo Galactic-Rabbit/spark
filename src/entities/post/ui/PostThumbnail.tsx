@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { Post } from '../model/types'
 import s from './PostThumbnail.module.css'
 
@@ -14,13 +15,18 @@ export const PostThumbnail = ({ post, onOpen }: Props) => {
   return (
     <li onClick={() => onOpen(post.id)} className={s.thumbnail}>
       {cover && (
-        <Image
-          src={cover.url}
-          alt={`Post by ${post.userName}`}
-          fill
-          sizes="(max-width: 768px) 50vw, 25vw"
-          className={s.image}
-        />
+        <Link
+          href={`/profile/${post.ownerId}?postId=${post.id}`}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <Image
+            src={cover.url}
+            alt={`Post by ${post.userName}`}
+            fill
+            sizes="(max-width: 768px) 50vw, 25vw"
+            className={s.image}
+          />
+        </Link>
       )}
     </li>
   )

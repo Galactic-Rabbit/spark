@@ -12,7 +12,7 @@ export const useDeletePostMutation = () => {
       if (!response.ok) throw createApiError(response.status, error)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] })
+      return queryClient.invalidateQueries({ queryKey: ['posts', 'user-posts'] })
     },
   })
 }
