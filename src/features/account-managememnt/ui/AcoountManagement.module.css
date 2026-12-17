@@ -1,0 +1,82 @@
+.container {
+  width: 100%;
+  margin-bottom: 2.25rem;
+}
+
+.wrapperCost {
+  margin-top: 2.625rem;
+}
+
+.buttonWrapper {
+  display: flex;
+  flex-direction: row;
+  gap: 3.4rem;
+  align-items: center;
+  justify-content: end;
+  margin-top: 1.55rem;
+}
+
+.button {
+  min-width: 6rem;
+  height: 4rem;
+  padding: 0.5rem;
+  background-color: var(--dark-500);
+  border: 1px solid var(--dark-300);
+  border-radius: 2px;
+}
+
+.modal {
+  max-width: 24rem;
+  max-height: 16rem;
+}
+
+.wrapperBtnCheck {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.buttonOk {
+  max-width: 4.5rem;
+  max-height: 2.25rem;
+}
+
+.buttonErSuc {
+  width: 100%;
+  margin-top: 3.4rem;
+}
+
+.currentSub {
+  display: flex;
+  flex-direction: row;
+  gap: 4rem;
+  padding: 0.75rem 1.125rem;
+  margin-top: 0.375rem;
+  background-color: var(--dark-500);
+  border: 1px solid var(--dark-300);
+  border-radius: 2px;
+}
+
+.customColor {
+  color: var(--light-900);
+}
+
+.autoRenewal {
+  margin-top: 1rem;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.containerCurrentSub {
+  margin: 1.875rem 0 1.43rem;
+}
+
+.warning {
+  margin-top: 0.75rem;
+  color: var(--light-900);
+}
