@@ -11,6 +11,7 @@ import { useLoginMutation } from '../api/useLogin.mutation'
 import { LoginFormData, loginSchema } from '../model/login.schema'
 import s from './LoginForm.module.css'
 import { isApiError } from '@shared/api/apiError'
+import { FormError } from '@shared/ui/FormError'
 
 export const LoginForm = () => {
   const [error, setError] = useState<string | null>(null)
@@ -56,11 +57,7 @@ export const LoginForm = () => {
           errorText={errors.password?.message}
           {...register('password', { onChange: () => setError(null) })}
         />
-        {error && (
-          <p className={`text-regular-sm ${s.error}`} role="alert">
-            {error}
-          </p>
-        )}
+        {error && <FormError error={error} />}
         <Link href="/forgot-password" className={`${s.forgotPasswordLink} text-regular-sm`}>
           Forgot Password
         </Link>
