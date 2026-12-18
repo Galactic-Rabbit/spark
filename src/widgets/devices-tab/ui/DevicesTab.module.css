@@ -1,0 +1,53 @@
+.currentTitle {
+  margin-bottom: 0.375rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 2.25rem;
+  margin-top: 1.5rem;
+}
+
+.actions button {
+  min-width: 0;
+  height: auto;
+  min-height: 2.25rem;
+}
+
+.active {
+  margin-top: 1.25rem;
+}
+
+.activeTitle {
+  margin-bottom: 1rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.list .logout {
+  gap: 0.75rem;
+  align-self: center;
+  padding: 0;
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-sm);
+  color: var(--light-100);
+}
+
+.list .logout:hover {
+  color: var(--primary-100);
+}
+
+.list .logout:disabled {
+  color: var(--light-900);
+}
+
+.empty {
+  margin-top: 5.25rem;
+  text-align: center;
+}
