@@ -7,9 +7,7 @@ export type PostByIdResult = { post: Post; error: null } | { post: null; error: 
 export const getPostById = async (postId: number): Promise<PostByIdResult> => {
   try {
     const url = `${API_BASE_URL}/api/v1/posts/id/${postId}`
-    console.log('Request URL:', url)
     const res = await fetch(url)
-    console.log('Response status:', res.status)
     if (!res.ok) {
       let errorBody = null
       try {
@@ -26,8 +24,6 @@ export const getPostById = async (postId: number): Promise<PostByIdResult> => {
       error: null,
     }
   } catch (error) {
-    console.error('getPostById error:', error)
-
     const errorMessage = isApiError(error) ? error.message : getApiErrorMessage(503, null)
     return {
       post: null,

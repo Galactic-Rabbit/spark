@@ -5,15 +5,13 @@ import s from './PostThumbnail.module.css'
 
 type Props = {
   post: Post
-  onOpen: (id: number) => void
 }
 
-// Квадратная карточка для сетки (профиль, избранное): только первая картинка поста
-export const PostThumbnail = ({ post, onOpen }: Props) => {
+export const PostThumbnail = ({ post }: Props) => {
   const cover = post.images[0]
 
   return (
-    <li onClick={() => onOpen(post.id)} className={s.thumbnail}>
+    <li className={s.thumbnail}>
       {cover && (
         <Link
           href={`/profile/${post.ownerId}?postId=${post.id}`}
