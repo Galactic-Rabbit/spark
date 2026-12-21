@@ -9,7 +9,6 @@ import s from './PostCard.module.css'
 import { UserProfileLink } from '@entities/user/ui/UserProfileLink'
 import { useRouter } from 'next/navigation'
 
-// Сколько символов описания видно в свёрнутом виде (≈3 строки по макету)
 const DESCRIPTION_LIMIT = 70
 
 type Props = {

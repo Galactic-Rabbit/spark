@@ -9,24 +9,18 @@ import { PostActions } from '@widgets/post-actions'
 import { PostModalMenu } from './PostModalMenu'
 import { CommentCreateForm } from '@features/comment-create'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
 
 type Props = {
   openedPost: Post | null
 }
 
-type PostModalAction = 'edit' | 'delete' | null
-
 export const PostModal = ({ openedPost }: Props) => {
-  const [activeAction, setActiveAction] = useState<PostModalAction>(null)
   const { isAuthorized } = useSession()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const closeAction = () => setActiveAction(null)
-
-  const handleClose = () => {
+  const closePostModal = () => {
     const params = new URLSearchParams(searchParams.toString())
 
     params.delete('postId')
@@ -36,8 +30,7 @@ export const PostModal = ({ openedPost }: Props) => {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
-  //переименовать, название тут не отражает сути
-  const handleEdit = () => {
+  const openEditModal = () => {
     const params = new URLSearchParams(searchParams.toString())
 
     params.set('action', 'edit')
@@ -47,7 +40,7 @@ export const PostModal = ({ openedPost }: Props) => {
     })
   }
 
-  const handleDelete = () => {
+  const openDeleteModal = () => {
     const params = new URLSearchParams(searchParams.toString())
 
     params.set('action', 'delete')
@@ -60,8 +53,8 @@ export const PostModal = ({ openedPost }: Props) => {
   return (
     <>
       <ModalBase
-        open={openedPost !== undefined}
-        onOpenChange={(open) => !open && handleClose()}
+        open={openedPost !== null}
+        onOpenChange={(open) => !open && closePostModal()}
         srTitle="Post"
         withOutsideClose
         className={`${s.modal} ${!isAuthorized ? s.guestModal : ''}`}
@@ -72,8 +65,8 @@ export const PostModal = ({ openedPost }: Props) => {
             postMenu={
               <PostModalMenu
                 openedPost={openedPost}
-                onEdit={() => handleEdit()}
-                onDelete={() => handleDelete()}
+                onEdit={openEditModal}
+                onDelete={openDeleteModal}
               />
             }
             comments={<CommentList />}
@@ -90,14 +83,6 @@ export const PostModal = ({ openedPost }: Props) => {
           />
         )}
       </ModalBase>
-      {/*{openedPost && (*/}
-      {/*  <DeletePostModal*/}
-      {/*    postId={openedPost.id}*/}
-      {/*    open={activeAction === 'delete'}*/}
-      {/*    onClose={closeAction}*/}
-      {/*    onSuccess={handleClose}*/}
-      {/*  />*/}
-      {/*)}*/}
     </>
   )
 }

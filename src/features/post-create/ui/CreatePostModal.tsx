@@ -40,7 +40,6 @@ const validatePostImages = (files: File[]): string | null => {
 type CreatePostModalProps = {
   // Родитель управляет открытием; onClose вызывается после Discard или публикации.
   open: boolean
-  // onClose?: () => void
 }
 
 export const CreatePostModal = ({ open }: CreatePostModalProps) => {

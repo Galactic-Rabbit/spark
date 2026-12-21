@@ -65,7 +65,7 @@ export const DeletePostModal = ({ postId, open }: Props) => {
           {error}
         </p>
       )}
-      <div className={s.conteinerBtn}>
+      <div className={s.containerBtn}>
         <Button variant="outline" onClick={handleDelete} disabled={isPending} className={s.button}>
           Yes
         </Button>
