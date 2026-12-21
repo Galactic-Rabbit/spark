@@ -31,7 +31,7 @@ export const PostCard = ({ post }: Props) => {
   const router = useRouter()
 
   const handleOpenPost = () => {
-    router.push(`/profile/${post.ownerId}?postId=${post.id}`, {
+    router.push(`/?postId=${post.id}`, {
       scroll: false,
     })
   }
