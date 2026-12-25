@@ -9,7 +9,7 @@ import type { EditStepHandle } from './EditStep'
 import { EditStep } from './EditStep'
 
 import s from './CreatePostModal.module.css'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Step = 'upload' | 'edit' | 'details'
 
@@ -53,14 +53,12 @@ export const CreatePostModal = ({ open }: CreatePostModalProps) => {
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
 
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-
   const fileInputRef = useRef<HTMLInputElement>(null)
   const urlsRef = useRef<string[]>([])
   const editStepRef = useRef<EditStepHandle>(null)
   const pendingSaveRef = useRef<symbol | null>(null)
+
+  const navigate = usePostModalNavigation()
 
   useLayoutEffect(() => {
     const urls = urlsRef
@@ -186,14 +184,8 @@ export const CreatePostModal = ({ open }: CreatePostModalProps) => {
 
     setShowCloseConfirm(false)
     clearImages()
-    //onClose()
-    const params = new URLSearchParams(searchParams.toString())
-    console.log(params)
-    params.delete('action')
 
-    const query = params.toString()
-
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+    navigate('closeActionModal')
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -223,13 +215,7 @@ export const CreatePostModal = ({ open }: CreatePostModalProps) => {
   const handlePublishSuccess = () => {
     setShowCloseConfirm(false)
     clearImages()
-    const params = new URLSearchParams(searchParams.toString())
-
-    params.delete('action')
-
-    const query = params.toString()
-
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+    navigate('closeActionModal')
   }
 
   const modalClassName =

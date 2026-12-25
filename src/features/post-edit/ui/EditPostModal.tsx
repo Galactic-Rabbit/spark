@@ -13,7 +13,7 @@ import { Button } from '@shared/ui/Button'
 import { PostEditFormData, postEditSchema } from '../model/postEdit.schema'
 import { Textarea } from '@shared/ui/Textarea'
 import { useEditPostMutation } from '@features/post-edit'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Props = {
   open: boolean
@@ -24,10 +24,7 @@ export const EditPostModal = ({ open, post }: Props) => {
   const [error, setError] = useState<string | null>(null)
   const { mutateAsync: editMutation } = useEditPostMutation()
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const navigate = usePostModalNavigation()
 
   const {
     register,
@@ -42,15 +39,6 @@ export const EditPostModal = ({ open, post }: Props) => {
   })
 
   const description = useWatch({ control, name: 'description' }) ?? ''
-  const handleCloseEditModal = () => {
-    const params = new URLSearchParams(searchParams.toString())
-    console.log(params)
-    params.delete('action')
-
-    const query = params.toString()
-
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
-  }
 
   const onSubmit = async (data: PostEditFormData) => {
     setError(null)
@@ -59,7 +47,7 @@ export const EditPostModal = ({ open, post }: Props) => {
       reset({
         description: data.description,
       })
-      handleCloseEditModal()
+      navigate('closeActionModal')
     } catch (error) {
       setError(isApiError(error) ? error.message : 'Something went wrong. Please try again.')
     }
@@ -70,13 +58,13 @@ export const EditPostModal = ({ open, post }: Props) => {
       setIsConfirmOpen(true)
       return
     }
-    handleCloseEditModal()
+    navigate('closeActionModal')
   }
 
   const handleConfirmClose = () => {
     setIsConfirmOpen(false)
     reset()
-    handleCloseEditModal()
+    navigate('closeActionModal')
   }
 
   return (

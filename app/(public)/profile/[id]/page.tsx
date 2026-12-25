@@ -28,3 +28,13 @@ export default async function Profile({ searchParams }: Props) {
     </>
   )
 }
+
+// Редактирование и удаление поста с главной не открываются. В PostModal (src/widgets/post-modal/ui/PostModal.tsx:34) меню добавляет в адрес action=edit или action=delete, но главная страница (app/page.tsx:20)
+// обрабатывает только postId. Воспроизведение: открой свой пост на /, выбери Edit Post или Delete Post — адрес изменится, а останется модалка просмотра.
+//вынести в модалконтроллер общую логику по определнию какая модалка открыта
+
+// При закрытии ошибки в URL остаётся action. Общий хук (src/shared/lib/usePostModalNavigation.ts:20) для closePostModal удаляет лишь postId. Воспроизведение: открой /profile/491?postId=несуществующий&action=edit,
+//   закрой сообщение об ошибке — останется /profile/491?action=edit. Сейчас страница выглядит обычной, но адрес хранит устаревшее действие.
+
+// Ссылка «Copy post link» всё ещё ведёт на несуществующий /post/{id}. Это старый недочёт, но после появления открываемых по URL постов его логично закрыть в этой задаче: генератор ссылки (src/features/post-copy-link/
+//   lib/copyPostLink.ts:3) не использует новый маршрут.

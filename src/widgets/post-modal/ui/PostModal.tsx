@@ -8,7 +8,7 @@ import s from './PostModal.module.css'
 import { PostActions } from '@widgets/post-actions'
 import { PostModalMenu } from './PostModalMenu'
 import { CommentCreateForm } from '@features/comment-create'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Props = {
   openedPost: Post | null
@@ -16,45 +16,13 @@ type Props = {
 
 export const PostModal = ({ openedPost }: Props) => {
   const { isAuthorized } = useSession()
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-
-  const closePostModal = () => {
-    const params = new URLSearchParams(searchParams.toString())
-
-    params.delete('postId')
-
-    const query = params.toString()
-
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
-  }
-
-  const openEditModal = () => {
-    const params = new URLSearchParams(searchParams.toString())
-
-    params.set('action', 'edit')
-
-    router.push(`${pathname}?${params.toString()}`, {
-      scroll: false,
-    })
-  }
-
-  const openDeleteModal = () => {
-    const params = new URLSearchParams(searchParams.toString())
-
-    params.set('action', 'delete')
-
-    router.push(`${pathname}?${params.toString()}`, {
-      scroll: false,
-    })
-  }
+  const navigate = usePostModalNavigation()
 
   return (
     <>
       <ModalBase
         open={openedPost !== null}
-        onOpenChange={(open) => !open && closePostModal()}
+        onOpenChange={(open) => !open && navigate('closePostModal')}
         srTitle="Post"
         withOutsideClose
         className={`${s.modal} ${!isAuthorized ? s.guestModal : ''}`}
@@ -65,8 +33,8 @@ export const PostModal = ({ openedPost }: Props) => {
             postMenu={
               <PostModalMenu
                 openedPost={openedPost}
-                onEdit={openEditModal}
-                onDelete={openDeleteModal}
+                onEdit={() => navigate('openEditModal')}
+                onDelete={() => navigate('openDeleteModal')}
               />
             }
             comments={<CommentList />}

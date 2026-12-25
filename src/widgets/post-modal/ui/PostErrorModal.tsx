@@ -1,8 +1,8 @@
 'use client'
 
 import { Modal } from '@shared/ui/Modal'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@shared/ui/Button'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Props = {
   open: boolean
@@ -10,25 +10,17 @@ type Props = {
 }
 
 export const PostErrorModal = ({ open, error }: Props) => {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-
-  const handleCloseErrorModal = () => {
-    const params = new URLSearchParams(searchParams.toString())
-    console.log(params)
-    params.delete('postId')
-
-    const query = params.toString()
-
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
-  }
+  const navigate = usePostModalNavigation()
 
   return (
     <>
-      <Modal open={open} title="Error fetching post" onOpenChange={handleCloseErrorModal}>
+      <Modal
+        open={open}
+        title="Error fetching post"
+        onOpenChange={() => navigate('closePostModal')}
+      >
         <p className="text-regular">{error}</p>
-        <Button variant="primary" onClick={() => handleCloseErrorModal()}>
+        <Button variant="primary" onClick={() => navigate('closePostModal')}>
           Ok
         </Button>
       </Modal>
