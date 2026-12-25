@@ -1,7 +1,6 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
-type Action =
-  'closePostModal' | 'openEditModal' | 'openDeleteModal' | 'closeActionModal' | 'deleteSuccess'
+type Action = 'closePostModal' | 'openEditModal' | 'openDeleteModal' | 'closeActionModal'
 
 export const usePostModalNavigation = () => {
   const router = useRouter()
@@ -12,23 +11,12 @@ export const usePostModalNavigation = () => {
     const params = new URLSearchParams(searchParams.toString())
     let method: 'push' | 'replace' | undefined
 
-    if (
-      action === 'closePostModal' ||
-      action === 'deleteSuccess' ||
-      action === 'closeActionModal'
-    ) {
+    if (action === 'closePostModal' || action === 'closeActionModal') {
       if (action === 'closePostModal') {
-        params.delete('postId')
-      }
-
-      //успешное удаление поста
-      if (action === 'deleteSuccess') {
         params.delete('postId')
         params.delete('action')
       }
 
-      //закрытие модалки создания поста
-      //закрытие модалки редактирования поста
       if (action === 'closeActionModal') {
         params.delete('action')
       }

@@ -22,7 +22,7 @@ export const DeletePostModal = ({ postId, open }: Props) => {
     setError(null)
     try {
       await mutateAsync(postId)
-      navigate('deleteSuccess')
+      navigate('closePostModal')
     } catch (error) {
       setError(isApiError(error) ? error.message : 'Something went wrong. Please try again.')
     }

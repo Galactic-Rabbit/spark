@@ -14,8 +14,5 @@ export default async function Profile({ searchParams }: Props) {
   )
 }
 
-// При закрытии ошибки в URL остаётся action. Общий хук (src/shared/lib/usePostModalNavigation.ts:20) для closePostModal удаляет лишь postId. Воспроизведение: открой /profile/491?postId=несуществующий&action=edit,
-//   закрой сообщение об ошибке — останется /profile/491?action=edit. Сейчас страница выглядит обычной, но адрес хранит устаревшее действие.
-
 // Ссылка «Copy post link» всё ещё ведёт на несуществующий /post/{id}. Это старый недочёт, но после появления открываемых по URL постов его логично закрыть в этой задаче: генератор ссылки (src/features/post-copy-link/
 //   lib/copyPostLink.ts:3) не использует новый маршрут.
