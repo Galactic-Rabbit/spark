@@ -5,10 +5,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from '@/shared/ui/Modal'
 
 import { CreatePostForm } from './CreatePostForm'
-import { EditStep } from './EditStep'
 import type { EditStepHandle } from './EditStep'
+import { EditStep } from './EditStep'
 
 import s from './CreatePostModal.module.css'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Step = 'upload' | 'edit' | 'details'
 
@@ -39,10 +40,9 @@ const validatePostImages = (files: File[]): string | null => {
 type CreatePostModalProps = {
   // Родитель управляет открытием; onClose вызывается после Discard или публикации.
   open: boolean
-  onClose: () => void
 }
 
-export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
+export const CreatePostModal = ({ open }: CreatePostModalProps) => {
   const [step, setStep] = useState<Step>('upload')
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
@@ -57,6 +57,8 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
   const urlsRef = useRef<string[]>([])
   const editStepRef = useRef<EditStepHandle>(null)
   const pendingSaveRef = useRef<symbol | null>(null)
+
+  const navigate = usePostModalNavigation()
 
   useLayoutEffect(() => {
     const urls = urlsRef
@@ -182,7 +184,8 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
 
     setShowCloseConfirm(false)
     clearImages()
-    onClose()
+
+    navigate('closeActionModal')
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -212,7 +215,7 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
   const handlePublishSuccess = () => {
     setShowCloseConfirm(false)
     clearImages()
-    onClose()
+    navigate('closeActionModal')
   }
 
   const modalClassName =
@@ -346,7 +349,7 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
         )}
       </Modal>
 
-      <Modal open={showCloseConfirm} onOpenChange={setShowCloseConfirm} title="Close publication?">
+      <Modal open={showCloseConfirm} onOpenChange={handleConfirmClose} title="Close publication?">
         <p>
           Do you really want to close the creation of a publication? If you close, everything will
           be deleted.
@@ -361,7 +364,7 @@ export const CreatePostModal = ({ open, onClose }: CreatePostModalProps) => {
             Continue editing
           </button>
 
-          <button type="button" className={s.discardButton} onClick={handleConfirmClose}>
+          <button type="button" className={s.discardButton} onClick={() => handleConfirmClose()}>
             Discard
           </button>
         </div>

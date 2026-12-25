@@ -1,29 +1,28 @@
-//тут описываем ВСЮ логику мутации
+'use client'
 
-import { useDeletePostMutation } from '../api/useDeletePost.mutation'
 import { Button } from '@shared/ui/Button'
 import s from './DeletePostModal.module.css'
 import { Modal } from '@shared/ui/Modal'
 import { useState } from 'react'
 import { isApiError } from '@shared/api/apiError'
+import { useDeletePostMutation } from '@features/post-delete'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Props = {
   postId: number
   open: boolean
-  onClose: () => void
-  onSuccess?: () => void
 }
 
-export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => {
+export const DeletePostModal = ({ postId, open }: Props) => {
   const [error, setError] = useState<string | null>(null)
   const { mutateAsync, isPending } = useDeletePostMutation()
+  const navigate = usePostModalNavigation()
 
   const handleDelete = async () => {
     setError(null)
     try {
       await mutateAsync(postId)
-      onClose()
-      onSuccess?.()
+      navigate('closePostModal')
     } catch (error) {
       setError(isApiError(error) ? error.message : 'Something went wrong. Please try again.')
     }
@@ -32,7 +31,7 @@ export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => 
   return (
     <Modal
       open={open}
-      onOpenChange={(o) => !o && onClose?.()}
+      onOpenChange={() => navigate('closeActionModal')}
       className={s.modal}
       title={'Delete post'}
     >
@@ -42,11 +41,11 @@ export const DeletePostModal = ({ postId, open, onClose, onSuccess }: Props) => 
           {error}
         </p>
       )}
-      <div className={s.conteinerBtn}>
+      <div className={s.containerBtn}>
         <Button variant="outline" onClick={handleDelete} disabled={isPending} className={s.button}>
           Yes
         </Button>
-        <Button variant="primary" onClick={onClose} className={s.button}>
+        <Button variant="primary" onClick={() => navigate('closeActionModal')} className={s.button}>
           No
         </Button>
       </div>

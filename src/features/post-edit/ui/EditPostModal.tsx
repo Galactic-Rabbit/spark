@@ -1,27 +1,30 @@
+'use client'
+
 import s from './EditPostModal.module.css'
 import { Modal } from '@shared/ui/Modal'
 import { useState } from 'react'
 import { ImageSlider } from '@shared/ui/ImageSlider'
 import { UserBadge } from '@entities/user'
 import { Post, POST_DESCRIPTION_MAX_LENGTH } from '@entities/post'
-import { useEditPostMutation } from '../api/useEditPost.mutation'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { isApiError } from '@shared/api/apiError'
 import { Button } from '@shared/ui/Button'
 import { PostEditFormData, postEditSchema } from '../model/postEdit.schema'
 import { Textarea } from '@shared/ui/Textarea'
+import { useEditPostMutation } from '@features/post-edit'
+import { usePostModalNavigation } from '@shared/lib/usePostModalNavigation'
 
 type Props = {
   open: boolean
   post: Post
-  onOpenChange: () => void
 }
 
-export const EditPostModal = ({ open, post, onOpenChange }: Props) => {
+export const EditPostModal = ({ open, post }: Props) => {
   const [error, setError] = useState<string | null>(null)
   const { mutateAsync: editMutation } = useEditPostMutation()
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const navigate = usePostModalNavigation()
 
   const {
     register,
@@ -44,7 +47,7 @@ export const EditPostModal = ({ open, post, onOpenChange }: Props) => {
       reset({
         description: data.description,
       })
-      onOpenChange()
+      navigate('closeActionModal')
     } catch (error) {
       setError(isApiError(error) ? error.message : 'Something went wrong. Please try again.')
     }
@@ -52,16 +55,16 @@ export const EditPostModal = ({ open, post, onOpenChange }: Props) => {
 
   const handleRequestClose = () => {
     if (isDirty) {
-      setIsConfirmOpen(true) // не закрываем, а спрашиваем
+      setIsConfirmOpen(true)
       return
     }
-    onOpenChange()
+    navigate('closeActionModal')
   }
 
   const handleConfirmClose = () => {
     setIsConfirmOpen(false)
     reset()
-    onOpenChange()
+    navigate('closeActionModal')
   }
 
   return (

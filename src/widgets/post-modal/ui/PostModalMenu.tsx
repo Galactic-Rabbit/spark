@@ -46,7 +46,7 @@ export const PostModalMenu = ({ openedPost, onEdit, onDelete }: Props) => {
             isFollowing={isFollowing}
             asMenuItem
           />
-          <CopyPostLinkMenuItem postId={openedPost.id} />
+          <CopyPostLinkMenuItem userId={openedPost.ownerId} postId={openedPost.id} />
         </>
       )}
     </DropdownMenuCustom>

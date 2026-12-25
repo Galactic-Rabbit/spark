@@ -6,13 +6,14 @@ import { copyPostLink } from '../lib/copyPostLink'
 import s from './CopyPostLinkMenuItem.module.css'
 
 type Props = {
+  userId: number
   postId: number
 }
 
-export const CopyPostLinkMenuItem = ({ postId }: Props) => {
+export const CopyPostLinkMenuItem = ({ userId, postId }: Props) => {
   const handleCopy = async () => {
     try {
-      await copyPostLink(postId)
+      await copyPostLink(userId, postId)
     } catch (error) {
       console.error('Failed to copy post link', error)
     }

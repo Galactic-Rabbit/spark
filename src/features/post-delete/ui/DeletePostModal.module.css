@@ -1,4 +1,5 @@
 .modal {
+  z-index: 999;
   width: 30.375rem;
   min-height: 15rem;
 }
@@ -13,7 +14,7 @@
   color: var(--danger-500);
 }
 
-.conteinerBtn {
+.containerBtn {
   display: flex;
   gap: 1.56rem;
   margin-top: 2.1rem;
