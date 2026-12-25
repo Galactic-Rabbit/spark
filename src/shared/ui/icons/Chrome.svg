@@ -1,0 +1,6 @@
+<svg viewBox="0 0 36 36" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="18" cy="18" r="7"/>
+  <path d="M3.3 7.6A18 18 0 0 1 33.6 9H18a9 9 0 0 0-8.8 7.1L3.3 7.6Z"/>
+  <path d="M2.1 9.6 10.2 23a9 9 0 0 0 10.2 3.7l-5.3 9A18 18 0 0 1 2.1 9.6Z"/>
+  <path d="M34.6 11a18 18 0 0 1-17.3 25l8.5-13.5A9 9 0 0 0 23.7 11h10.9Z"/>
+</svg>
