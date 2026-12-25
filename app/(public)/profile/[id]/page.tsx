@@ -13,6 +13,3 @@ export default async function Profile({ searchParams }: Props) {
     </>
   )
 }
-
-// Ссылка «Copy post link» всё ещё ведёт на несуществующий /post/{id}. Это старый недочёт, но после появления открываемых по URL постов его логично закрыть в этой задаче: генератор ссылки (src/features/post-copy-link/
-//   lib/copyPostLink.ts:3) не использует новый маршрут.
